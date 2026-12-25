@@ -146,4 +146,336 @@ $('#file').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)ret
 $('#tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 $('#clear').onclick=()=>{DB=null;$('#file').value='';$('#workspace').hidden=true;$('#welcome').hidden=false;$('#filename').textContent='Nie wczytano bazy'};
 $('#demoInfo').onclick=()=>alert('GeneWeb Explorer MAX\\nParser bloków fam / pevt / notes.\\nDopasowanie relacji tylko po jednoznacznej zgodności znormalizowanej nazwy.\\nDane pozostają lokalnie w przeglądarce.');
-</script></body></html>
+</script>
+
+<style>
+#gw-tree-panel {
+  margin: 20px 0;
+  padding: 18px;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 14px;
+}
+#gw-tree-panel .gw-tree-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+#gw-tree-panel button,
+#gw-tree-panel select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #8886;
+  cursor: pointer;
+}
+#gw-tree-canvas {
+  overflow: auto;
+  min-height: 260px;
+  background: #8881;
+  border-radius: 10px;
+  padding: 12px;
+}
+#gw-tree-canvas svg {
+  display: block;
+  margin: auto;
+  max-width: none;
+}
+.gw-node {
+  cursor: pointer;
+}
+.gw-node rect {
+  fill: var(--card, #fff);
+  stroke: #718096;
+  stroke-width: 1.5;
+  rx: 9;
+}
+.gw-node text {
+  fill: var(--text, #222);
+  font-size: 12px;
+  pointer-events: none;
+}
+.gw-node:hover rect {
+  stroke: #3182ce;
+  stroke-width: 3;
+}
+.gw-edge {
+  stroke: #8492a6;
+  stroke-width: 1.5;
+  fill: none;
+}
+</style>
+
+<section id="gw-tree-panel">
+  <h2>Interaktywne drzewo genealogiczne</h2>
+  <div class="gw-tree-controls">
+    <label>
+      Osoba centralna:
+      <select id="gw-tree-person"></select>
+    </label>
+    <label>
+      Pokolenia:
+      <select id="gw-tree-depth">
+        <option value="1">1</option>
+        <option value="2" selected>2</option>
+        <option value="3">3</option>
+        <option value="4">4</option>
+        <option value="5">5</option>
+      </select>
+    </label>
+    <button id="gw-tree-render">Pokaż drzewo</button>
+    <button id="gw-tree-export">Eksport SVG</button>
+  </div>
+  <div id="gw-tree-status"></div>
+  <div id="gw-tree-canvas"></div>
+  <p style="font-size:12px;opacity:.7">
+    Kliknij osobę na diagramie, aby ustawić ją jako nową osobę centralną.
+    Pokazane są wyłącznie relacje jednoznacznie rozpoznane przez parser.
+  </p>
+</section>
+
+<script>
+(function () {
+  "use strict";
+
+  const panel = document.getElementById("gw-tree-panel");
+  if (!panel || panel.dataset.initialized) return;
+  panel.dataset.initialized = "1";
+
+  const personSelect = document.getElementById("gw-tree-person");
+  const depthSelect = document.getElementById("gw-tree-depth");
+  const canvas = document.getElementById("gw-tree-canvas");
+  const status = document.getElementById("gw-tree-status");
+
+  function getDatabase() {
+    return window.DB || window.db || window.database || null;
+  }
+
+  function getPeople(db) {
+    const source = db.people || db.persons || db.individuals || [];
+    if (Array.isArray(source)) return source;
+    if (source instanceof Map) return [...source.values()];
+    return Object.values(source);
+  }
+
+  function getEdges(db) {
+    const source = db.linkedEdges || db.edges || db.parentChildEdges || [];
+    return Array.isArray(source) ? source : [];
+  }
+
+  function personId(p) {
+    return String(p.id ?? p.key ?? p.iper ?? p.name ?? "");
+  }
+
+  function personName(p) {
+    return String(
+      p.displayName || p.fullName || p.name ||
+      [p.firstName, p.lastName].filter(Boolean).join(" ") ||
+      p.id || "Osoba bez nazwy"
+    );
+  }
+
+  function edgeEnds(e) {
+    const parent = e.parentId ?? e.parent ?? e.from ?? e.source;
+    const child = e.childId ?? e.child ?? e.to ?? e.target;
+    return {
+      parent: String(typeof parent === "object" ? personId(parent) : parent ?? ""),
+      child: String(typeof child === "object" ? personId(child) : child ?? "")
+    };
+  }
+
+  function isCertain(e) {
+    if (e.ambiguous === true || e.uncertain === true) return false;
+    if (e.confidence === "ambiguous" || e.confidence === "uncertain") return false;
+    if (e.status === "ambiguous" || e.status === "uncertain") return false;
+    return true;
+  }
+
+  function initialize() {
+    const db = getDatabase();
+    if (!db) {
+      status.textContent =
+        "Nie znaleziono bazy DB. Sprawdź nazwę obiektu z danymi w aplikacji.";
+      return;
+    }
+
+    const people = getPeople(db);
+    const edges = getEdges(db).filter(isCertain);
+    const byId = new Map(people.map(p => [personId(p), p]));
+
+    if (!people.length || !edges.length) {
+      status.textContent =
+        "Brak danych osób lub relacji w oczekiwanym formacie. " +
+        "Konieczne jest dopasowanie nazw pól do parsera.";
+      return;
+    }
+
+    personSelect.innerHTML = "";
+    people
+      .filter(p => personId(p))
+      .sort((a,b) => personName(a).localeCompare(personName(b), "pl"))
+      .forEach(p => {
+        const option = document.createElement("option");
+        option.value = personId(p);
+        option.textContent = personName(p);
+        personSelect.appendChild(option);
+      });
+
+    function render() {
+      const center = personSelect.value;
+      const depth = Number(depthSelect.value);
+      if (!center || !byId.has(center)) return;
+
+      const parents = new Map();
+      const children = new Map();
+
+      edges.forEach(e => {
+        const {parent, child} = edgeEnds(e);
+        if (!byId.has(parent) || !byId.has(child)) return;
+        if (!parents.has(child)) parents.set(child, []);
+        if (!children.has(parent)) children.set(parent, []);
+        parents.get(child).push(parent);
+        children.get(parent).push(child);
+      });
+
+      const levels = new Map([[center, 0]]);
+      const queue = [center];
+
+      while (queue.length) {
+        const id = queue.shift();
+        const level = levels.get(id);
+        if (Math.abs(level) >= depth) continue;
+
+        const neighbours = level >= 0
+          ? (children.get(id) || []).map(x => [x, level + 1])
+          : (parents.get(id) || []).map(x => [x, level - 1]);
+
+        const both = [
+          ...(parents.get(id) || []).map(x => [x, level - 1]),
+          ...(children.get(id) || []).map(x => [x, level + 1])
+        ];
+
+        both.forEach(([next, nextLevel]) => {
+          if (!levels.has(next)) {
+            levels.set(next, nextLevel);
+            queue.push(next);
+          }
+        });
+      }
+
+      const rows = new Map();
+      levels.forEach((level, id) => {
+        if (!rows.has(level)) rows.set(level, []);
+        rows.get(level).push(id);
+      });
+
+      [...rows.values()].forEach(row =>
+        row.sort((a,b) => personName(byId.get(a))
+          .localeCompare(personName(byId.get(b)), "pl"))
+      );
+
+      const rowHeight = 100;
+      const nodeWidth = 180;
+      const nodeHeight = 58;
+      const gap = 24;
+      const sortedLevels = [...rows.keys()].sort((a,b) => a-b);
+      const maxNodes = Math.max(...[...rows.values()].map(r => r.length));
+      const width = Math.max(650, maxNodes * (nodeWidth + gap) + 60);
+      const height = sortedLevels.length * rowHeight + 50;
+      const positions = new Map();
+
+      sortedLevels.forEach((level, rowIndex) => {
+        const row = rows.get(level);
+        const rowWidth = row.length * nodeWidth + (row.length - 1) * gap;
+        const startX = (width - rowWidth) / 2;
+        row.forEach((id, i) => {
+          positions.set(id, {
+            x: startX + i * (nodeWidth + gap),
+            y: 25 + rowIndex * rowHeight
+          });
+        });
+      });
+
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+      }[c]));
+
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg"
+        width="${width}" height="${height}"
+        viewBox="0 0 ${width} ${height}">`;
+
+      edges.forEach(e => {
+        const {parent, child} = edgeEnds(e);
+        const a = positions.get(parent);
+        const b = positions.get(child);
+        if (!a || !b) return;
+        const x1 = a.x + nodeWidth/2;
+        const y1 = a.y + nodeHeight;
+        const x2 = b.x + nodeWidth/2;
+        const y2 = b.y;
+        svg += `<path class="gw-edge"
+          d="M ${x1} ${y1} C ${x1} ${y1+25}, ${x2} ${y2-25}, ${x2} ${y2}"/>`;
+      });
+
+      positions.forEach((pos, id) => {
+        const p = byId.get(id);
+        const name = personName(p);
+        const date = p.birthDate || p.birth || p.baptism || "";
+        const label = name.length > 25 ? name.slice(0,22) + "…" : name;
+        svg += `<g class="gw-node" data-id="${esc(id)}"
+          transform="translate(${pos.x},${pos.y})">
+          <rect width="${nodeWidth}" height="${nodeHeight}"/>
+          <text x="10" y="23">${esc(label)}</text>
+          <text x="10" y="43" opacity=".7">${esc(date)}</text>
+        </g>`;
+      });
+
+      svg += "</svg>";
+      canvas.innerHTML = svg;
+
+      canvas.querySelectorAll(".gw-node").forEach(node => {
+        node.addEventListener("click", () => {
+          personSelect.value = node.dataset.id;
+          render();
+        });
+      });
+
+      status.textContent =
+        `Osób na diagramie: ${positions.size} · ` +
+        `Relacji rodzic–dziecko w bazie: ${edges.length}`;
+    }
+
+    document.getElementById("gw-tree-render")
+      .addEventListener("click", render);
+
+    personSelect.addEventListener("change", render);
+    depthSelect.addEventListener("change", render);
+
+    document.getElementById("gw-tree-export")
+      .addEventListener("click", () => {
+        const svg = canvas.querySelector("svg");
+        if (!svg) return;
+        const blob = new Blob(
+          [new XMLSerializer().serializeToString(svg)],
+          {type:"image/svg+xml;charset=utf-8"}
+        );
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "drzewo-genealogiczne.svg";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+    render();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initialize);
+  } else {
+    initialize();
+  }
+})();
+</script>
+</body></html>
