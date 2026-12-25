@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeneWeb Explorer 0.2</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--panel:#111d30;--panel2:#17263d;--line:#2a3c56;--txt:#e8eff9;--muted:#9aabc1;--mint:#69d5a5;--blue:#8ebcff;--gold:#e8c477;--red:#ef938c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#152640 0,#0a1220 58%);color:var(--txt);font:14px/1.5 system-ui,Segoe UI,sans-serif}header{position:sticky;top:0;z-index:5;background:#0a1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px);padding:16px max(16px,calc((100vw - 1280px)/2))}.brand{display:flex;align-items:center;gap:12px}.logo{background:#183c37;color:var(--mint);border-radius:12px;width:42px;height:42px;display:grid;place-items:center;font-size:23px}.brand h1{font-size:19px;margin:0}.muted{color:var(--muted)}.tiny{font-size:11px}.status{margin-left:auto;border:1px solid #28644e;color:var(--mint);border-radius:99px;padding:4px 10px;font-size:10px;letter-spacing:.1em}main{max-width:1280px;margin:24px auto;padding:0 18px 50px}.hero{display:flex;justify-content:space-between;gap:18px;align-items:start}.hero h2{font-size:26px;margin:0 0 4px}.hero p{margin:0;color:var(--muted);max-width:780px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}.btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-weight:650;cursor:pointer}.btn.primary{background:#1b5845;border-color:#317b61}.btn:hover{filter:brightness(1.15)}input[type=file]{display:none}.notice{background:#14263b;border:1px solid #2b4562;border-radius:12px;padding:12px 14px;margin:14px 0;color:#cad9ea}.notice strong{color:var(--mint)}.panel,.metric{background:linear-gradient(180deg,#142239,#101a2b);border:1px solid var(--line);border-radius:15px;padding:15px}.panel h3{margin:0 0 12px;font-size:16px}.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:16px 0}.num{font-size:26px;font-weight:800;letter-spacing:-.04em}.mlabel{font-size:11px;color:var(--muted)}.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin:23px 0 15px}.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:8px 11px;border-radius:9px;cursor:pointer}.tab.active{background:#1a2e47;border-color:#385575;color:var(--txt)}.cols{display:grid;grid-template-columns:1fr 1fr;gap:13px}.list{display:flex;flex-direction:column;gap:8px}.item{background:#0e1929;border:1px solid #243750;border-radius:10px;padding:10px 12px;min-width:0}.item b{display:block;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.search{width:100%;padding:10px 12px;background:#0a1422;border:1px solid var(--line);color:var(--txt);border-radius:9px;margin:0 0 10px}.tree{display:flex;flex-direction:column;gap:10px}.family{border:1px solid #2a4564;background:#101d30;border-radius:12px;padding:12px}.family-title{font-weight:700}.nodes{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.node{background:#1a2b43;border:1px solid #38516d;border-radius:8px;padding:5px 8px;font-size:12px}.node.linked{border-color:#34775d}.pill{display:inline-block;border:1px solid #39536f;border-radius:99px;padding:2px 7px;margin:2px;font-size:10px;color:#c0d3e8}.source{border-left:3px solid var(--blue)}.warn{border-left:3px solid var(--gold)}.good{border-left:3px solid var(--mint)}.empty{border:1px dashed #3b506b;border-radius:12px;padding:28px;text-align:center;color:var(--muted)}details summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091321;border:1px solid #243750;border-radius:8px;padding:10px;color:#c8d7e9;font-size:11px;max-height:300px;overflow:auto}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}footer{text-align:center;color:var(--muted);font-size:11px;margin:28px 0}@media(max-width:850px){.metrics{grid-template-columns:repeat(3,1fr)}.cols{grid-template-columns:1fr}.hero{display:block}}@media(max-width:500px){.metrics{grid-template-columns:repeat(2,1fr)}main{padding:0 11px 35px}}
+</style></head><body>
+<header><div class="brand"><div class="logo">⌘</div><div><h1>GeneWeb Explorer <span class="muted">0.2</span></h1><div class="tiny muted">Research Edition · Genealogy Engine · Local-first</div></div><div class="status">LOCAL ONLY</div></div></header>
+<main><div class="hero"><div><h2>Laboratorium genealogiczne</h2><p>Parser struktury GeneWeb, graf rodzinny, profile osób, oś zdarzeń i dokumentacja źródeł. Aplikacja analizuje plik lokalnie w przeglądarce.</p></div></div>
+<div class="actions"><label class="btn primary" for="file">＋ Wczytaj bazę .gw</label><input id="file" type="file" accept=".gw,.txt,text/plain"><button class="btn" id="demoInfo">Informacje o wersji</button><button class="btn" id="clear">Wyczyść</button><span id="filename" class="muted tiny">Nie wczytano bazy</span></div>
+<div class="notice"><strong>Prywatność:</strong> plik jest odczytywany w pamięci przeglądarki. Aplikacja nie wysyła danych na GitHub ani do zewnętrznego serwera. Nie zamyka ani nie modyfikuje oryginalnego pliku.</div>
+<section id="welcome" class="panel"><h3>Otwórz plik GeneWeb</h3><p class="muted">Wybierz plik .gw. Silnik rozpoznaje bloki <code>fam</code>, <code>pevt</code> i <code>notes</code>, znaczniki wydarzeń, wpisy dzieci, źródła i notatki. Powiązania są budowane z jawnych zapisów rodzinnych, a nie z samego podobieństwa nazwisk.</p><div class="tiny muted">Uwaga: parser 0.2 jest prototypem zgodności. Nietypowe warianty składni należy porównać z wynikami GeneWeb przed wykorzystaniem badawczym.</div></section>
+<section id="workspace" hidden><div class="metrics" id="metrics"></div><div class="tabs" id="tabs">
+<button class="tab active" data-tab="overview">Przegląd</button><button class="tab" data-tab="tree">Drzewo</button><button class="tab" data-tab="network">Sieć</button><button class="tab" data-tab="people">Osoby</button><button class="tab" data-tab="events">Chronologia</button><button class="tab" data-tab="sources">Źródła</button><button class="tab" data-tab="notes">Notatki</button><button class="tab" data-tab="quality">Walidacja</button><button class="tab" data-tab="raw">Surowe dane</button></div><div id="view"></div></section>
+<footer>GeneWeb Explorer 0.2 · wyniki analityczne nie zastępują weryfikacji aktów i dokumentów źródłowych</footer></main>
+<script>
+const $=s=>document.querySelector(s);let DB=null,TAB='overview',filterState={};
+const decode=s=>(s||'').replace(/_/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>decode(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const sourceTags=new Set(['s','src','ms','ds','bs','ps','rs','rp']);
+const eventTags=new Set(['birt','deat','bapt','buri','marr','resi','occu','apubl','apriv','div','engage','death','birth']);
+function tagMatches(line){let a=[],r=/#([A-Za-z][\w-]*)(?:\s+([^#]*?))?(?=\s+#|$)/g,m;while((m=r.exec(line))!==null)a.push({tag:m[1],value:(m[2]||'').trim(),line:line.trim()});return a;}
+function parseBlocks(text){
+ let blocks=[],lines=text.replace(/^\uFEFF/,'').split(/\r?\n/),cur=null;
+ for(let i=0;i<lines.length;i++){let l=lines[i];let type=l.startsWith('fam ')?'fam':l.startsWith('pevt ')?'pevt':l.startsWith('notes ')?'notes':null;
+  if(type){if(cur)blocks.push(cur);cur={type,head:l,lines:[l],line:i+1};}
+  else if(cur){cur.lines.push(l);if((cur.type==='pevt'&&l.trim()==='end pevt')||(cur.type==='notes'&&l.trim()==='end notes')){blocks.push(cur);cur=null;}}
+ }
+ if(cur)blocks.push(cur);return blocks;
+}
+function dateToken(t){return /^[+!?~]?(?:\d{1,2}\/\d{1,2}\/\d{2,4}|\d{3,4}|0|\?|\*)$/.test(t)||/^[+!?~]$/.test(t);}
+function parseParents(header){
+ let toks=header.slice(4).match(/#[A-Za-z][\w-]*|[^\s]+/g)||[],p1=[],p2=[],mode=1,skip=0;
+ for(let i=0;i<toks.length;i++){let t=toks[i];
+  if(mode===1){if(t.startsWith('#')||dateToken(t)){mode=2;if(t.startsWith('#')){if(i+1<toks.length&&!toks[i+1].startsWith('#')&&!dateToken(toks[i+1]))i++;}continue;}p1.push(t);continue;}
+  if(t.startsWith('#')){if(i+1<toks.length&&!toks[i+1].startsWith('#')&&!dateToken(toks[i+1]))i++;continue;}
+  if(dateToken(t))continue;
+  if(!p2.length){p2.push(t);mode=3;}else p2.push(t);
+ }
+ // Keep only first token sequence for second parent; metadata after it is not reliably separable in malformed/legacy headers.
+ return {father:decode(p1.join(' ')),mother:decode(p2.join(' '))};
+}
+function parseChild(line,surname){
+ let m=line.match(/^\s*-\s*([hf])\s+(.+)$/);if(!m)return null;
+ let rest=m[2],cut=rest.search(/\s(?:[+!?~]?\d{1,2}\/\d{1,2}\/\d{2,4}|[+!?~]?\d{3,4}|#)/);
+ let name=(cut>=0?rest.slice(0,cut):rest).trim();
+ if(!name)return null;
+ let full=name.includes(' ')?decode(name):decode((surname?surname+' ':'')+name);
+ return {sex:m[1],name:full,raw:rest,line:line.trim()};
+}
+function parseDate(s){let m=(s||'').match(/([!?~>]?)((?:\d{1,2}\/\d{1,2}\/)?\d{3,4})/);if(!m)return null;let val=m[2],year=Number(val.includes('/')?val.split('/')[2]:val);if(year<1||year>3000)return null;return {raw:m[0],year,approx:!!m[1],kind:m[1]||''};}
+function parse(text,name){
+ const blocks=parseBlocks(text),families=[],people=[],notes=[],sources=[],other=[];
+ blocks.forEach(b=>{
+  if(b.type==='fam'){
+   const par=parseParents(b.head),kids=b.lines.map(l=>parseChild(l,par.father.split(' ')[0])).filter(Boolean);
+   const tags=b.lines.flatMap(tagMatches);
+   const ev=b.lines.filter(l=>/#marr\b/.test(l)).map(line=>({type:'marr',line,tags:tagMatches(line)}));
+   families.push({header:b.head,...par,kids,tags,events:ev,body:b.lines.join('\n'),line:b.line});
+   tags.filter(t=>sourceTags.has(t.tag)).forEach(t=>sources.push({tag:t.tag,value:t.value,context:b.head,line:b.line,kind:'family'}));
+   b.lines.filter(l=>/^\s*note\s+/.test(l)).forEach(l=>sources.push({tag:'note',value:l.replace(/^\s*note\s+/,''),context:b.head,line:b.line,kind:'family-note'}));
+  }else if(b.type==='pevt'){
+   const name=b.head.slice(5).trim(),tags=b.lines.flatMap(tagMatches);
+   const p={name,key:norm(name),tags,events:tags.filter(t=>eventTags.has(t.tag)),body:b.lines.join('\n'),line:b.line};
+   people.push(p);tags.filter(t=>sourceTags.has(t.tag)).forEach(t=>sources.push({tag:t.tag,value:t.value,context:name,line:b.line,kind:'person'}));
+   b.lines.filter(l=>/^\s*note\s+/.test(l)).forEach(l=>sources.push({tag:'note',value:l.replace(/^\s*note\s+/,''),context:name,line:b.line,kind:'person-note'}));
+  }else if(b.type==='notes'){
+   notes.push({name:b.head.slice(6).trim(),body:b.lines.join('\n'),line:b.line});
+   b.lines.filter(l=>/^\s*(?:\d+[.)]|Bibliografia|Źródła|source)/i.test(l)).forEach(l=>sources.push({tag:'notes',value:l.trim(),context:b.head.slice(6).trim(),line:b.line,kind:'bibliography'}));
+  }
+ });
+ const byKey=new Map();people.forEach((p,i)=>{if(!byKey.has(p.key))byKey.set(p.key,[]);byKey.get(p.key).push(i);});
+ const resolve=(name)=>{let k=norm(name),a=byKey.get(k)||[];return a.length===1?{index:a[0],status:'exact'}:a.length>1?{index:null,status:'ambiguous',matches:a}:{index:null,status:'unmatched'};};
+ families.forEach(f=>{f.parentLinks=[resolve(f.father),resolve(f.mother)];f.childLinks=f.kids.map(k=>({...k,...resolve(k.name)}));});
+ const linkedEdges=[];families.forEach((f,fi)=>{const parents=f.parentLinks.filter(x=>x.index!==null).map(x=>x.index);f.childLinks.forEach(c=>{if(c.index!==null)parents.forEach(pi=>linkedEdges.push({from:pi,to:c.index,family:fi}));});});
+ const events=[];people.forEach((p,pi)=>p.events.forEach(e=>{let d=parseDate(e.value);events.push({person:pi,name:p.name,tag:e.tag,value:e.value,date:d,context:e.line});}));
+ const tagsCount={};for(const m of text.matchAll(/(?<!\S)#([A-Za-z][\w-]*)/g))tagsCount[m[1]]=(tagsCount[m[1]]||0)+1;
+ const resolvedParents=families.flatMap(f=>f.parentLinks).filter(x=>x.status==='exact').length;
+ const resolvedChildren=families.flatMap(f=>f.childLinks).filter(x=>x.status==='exact').length;
+ return {name,raw:text,bytes:new Blob([text]).size,blocks,families,people,notes,sources,events,byKey,linkedEdges,tagsCount,resolvedParents,resolvedChildren};
+}
+function metric(n,l){return `<div class="metric"><div class="num">${n}</div><div class="mlabel">${l}</div></div>`}
+function setTab(t){TAB=t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));render()}
+function personName(i){return DB.people[i]?.name||'—'}
+function render(){
+ let v=$('#view'),d=DB;
+ if(TAB==='overview'){
+  let unresolved=d.families.flatMap(f=>[...f.parentLinks,...f.childLinks]).filter(x=>x.status!=='exact').length;
+  let tags=Object.entries(d.tagsCount).sort((a,b)=>b[1]-a[1]).slice(0,18).map(([k,n])=>`<span class="pill">#${esc(k)} ${n}</span>`).join('');
+  v.innerHTML=`<div class="cols"><section class="panel"><h3>Raport importu</h3><div class="list"><div class="item good"><b>${d.resolvedParents} dopasowanych rodziców</b><div class="meta">Jednoznaczne dopasowanie nazwy z fam do pevt</div></div><div class="item good"><b>${d.resolvedChildren} dopasowanych dzieci</b><div class="meta">Jednoznaczne dopasowanie dzieci z fam do pevt</div></div><div class="item warn"><b>${unresolved} niedopasowanych lub niejednoznacznych relacji</b><div class="meta">Wymagają przeglądu, nie są automatycznie rozstrzygane</div></div><div class="item"><b>${d.linkedEdges.length} relacji rodzic–dziecko</b><div class="meta">Wynik jawnych wpisów rodzinnych i dokładnego dopasowania</div></div></div></section><section class="panel"><h3>Najczęstsze znaczniki</h3>${tags}</section></div><section class="panel" style="margin-top:13px"><h3>Zakres danych</h3><p class="muted">Parser odczytał ${d.blocks.length} głównych bloków. Wykryto ${d.events.length} znaczników wydarzeń osobowych, ${d.sources.length} pozycji dokumentacyjnych i ${d.notes.length} notatek.</p><div class="tiny muted">Dopasowanie dokładne oznacza zgodność znormalizowanej nazwy. Nie jest samodzielnym dowodem biologicznego lub prawnego pokrewieństwa.</div></section>`;
+ }else if(TAB==='tree'||TAB==='network'){
+  if(TAB==='network'){
+   const degree=new Map();d.linkedEdges.forEach(e=>{degree.set(e.from,(degree.get(e.from)||0)+1);degree.set(e.to,(degree.get(e.to)||0)+1)});
+   const ids=[...degree.entries()].sort((a,b)=>b[1]-a[1]).slice(0,34).map(x=>x[0]);
+   const selected=new Set(ids),W=960,H=620,cx=480,cy=305,positions=new Map();
+   ids.forEach((id,i)=>{const a=(2*Math.PI*i/Math.max(ids.length,1))-Math.PI/2;positions.set(id,{x:cx+365*Math.cos(a),y:cy+225*Math.sin(a)})});
+   const lines=d.linkedEdges.filter(e=>selected.has(e.from)&&selected.has(e.to)).map(e=>{const a=positions.get(e.from),b=positions.get(e.to);return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#54718f" stroke-opacity=".62" stroke-width="1.5"/>`}).join('');
+   const nodes=ids.map(id=>{const p=positions.get(id),name=personName(id),short=name.length>24?name.slice(0,22)+'…':name;return `<g><circle cx="${p.x}" cy="${p.y}" r="7" fill="#69d5a5" stroke="#d7ffec" stroke-width="1.2"><title>${esc(name)}</title></circle><text x="${p.x}" y="${p.y-12}" text-anchor="middle" fill="#e8eff9" font-size="11">${esc(short)}</text></g>`}).join('');
+   v.innerHTML=`<section class="panel"><h3>Graf relacji rodzic–dziecko</h3><p class="muted tiny">Wizualizacja pokazuje osoby z jednoznacznie dopasowanymi nazwami w rekordach rodzinnych. Wyświetlono maksymalnie 34 osoby o największej liczbie powiązań; graf jest wycinkiem, nie pełnym drzewem.</p><div style="overflow:auto;background:#0b1524;border:1px solid #263b55;border-radius:12px"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:760px;height:auto" role="img" aria-label="Graf relacji genealogicznych">${lines}${nodes}</svg></div><div class="meta">Węzły na ekranie: ${ids.length} · relacje między nimi: ${d.linkedEdges.filter(e=>selected.has(e.from)&&selected.has(e.to)).length} · wszystkie rozpoznane relacje: ${d.linkedEdges.length}. Linia oznacza relację zapisaną w rekordzie rodzinnym, a nie niezależne potwierdzenie biologiczne.</div></section>`;
+   return;
+  }
+  let q=(filterState.tree||'').toLowerCase();
+  let fams=d.families.filter(f=>(f.header+' '+f.kids.map(k=>k.name).join(' ')).toLowerCase().includes(q)).slice(0,350);
+  let rows=fams.map(f=>{let pl=f.parentLinks.map((x,i)=>x.index!==null?`<span class="node linked">${i===0?'♂':'♀'} ${esc(personName(x.index))}</span>`:`<span class="node">${i===0?'♂':'♀'} ${esc(i===0?f.father:f.mother||'(brak danych)')} · ${x.status==='ambiguous'?'wiele dopasowań':'niepowiązane'}</span>`).join('');
+   let kids=f.childLinks.map(c=>`<span class="node ${c.index!==null?'linked':''}">${c.sex==='h'?'♂':'♀'} ${esc(c.name)}${c.index!==null?' ✓':c.status==='ambiguous'?' ?':''}</span>`).join('');
+   return `<div class="family"><div class="family-title">${esc(f.father||'Nieustalony ojciec')} + ${esc(f.mother||'Nieustalona matka')}</div><div class="meta">Rekord fam · linia ${f.line} · ${f.kids.length} wpisów dzieci</div><div class="nodes">${pl}${kids}</div></div>`}).join('');
+  v.innerHTML=`<section class="panel"><h3>${TAB==='tree'?'Widok rodzinny':'Sieć powiązań rodzinnych'}</h3><p class="muted tiny">${TAB==='tree'?'Widok rodzin grupujący rodziców i dzieci. Połączone osoby oznaczono zielonym obramowaniem.':'Każda karta pokazuje relacje zapisane w pojedynczym rekordzie fam. To widok sieci relacji, nie automatycznie rozstrzygnięte drzewo biologiczne.'}</p><input class="search" id="treeFilter" placeholder="Filtruj po nazwisku lub osobie…" value="${esc(filterState.tree||'')}"><div class="tree">${rows||'<div class="empty">Brak pasujących rodzin</div>'}</div><div class="tiny muted">Pokazano ${fams.length} rekordów (limit 350).</div></section>`;
+  $('#treeFilter').addEventListener('input',e=>{filterState.tree=e.target.value;let pos=e.target.selectionStart;render();$('#treeFilter').focus();$('#treeFilter').setSelectionRange(pos,pos)});
+ }else if(TAB==='people'){
+  v.innerHTML=`<section class="panel"><h3>Indeks osób pevt</h3><input class="search" id="peopleFilter" placeholder="Szukaj nazwiska, miejscowości, daty lub źródła…"><div class="list" id="peopleRows"></div></section>`;
+  let draw=q=>{let a=d.people.filter(p=>(p.name+' '+p.body).toLowerCase().includes(q)).slice(0,350);$('#peopleRows').innerHTML=a.map(p=>`<details class="item"><summary><b>${esc(p.name)}</b><span class="meta">Rekord pevt · linia ${p.line} · ${p.events.length} wydarzeń</span></summary><div class="meta">${p.events.map(e=>`<span class="pill">#${esc(e.tag)} ${esc(decode(e.value).slice(0,55))}</span>`).join('')}</div><pre>${esc(p.body)}</pre></details>`).join('')||'<div class="empty">Brak wyników</div>'};draw('');$('#peopleFilter').addEventListener('input',e=>draw(e.target.value.toLowerCase()));
+ }else if(TAB==='events'){
+  let sorted=d.events.filter(e=>e.date).sort((a,b)=>a.date.year-b.date.year);
+  v.innerHTML=`<section class="panel"><h3>Chronologia zdarzeń osobowych</h3><p class="muted tiny">Oś czasu oparta na datach rozpoznanych w znacznikach pevt. Daty niepełne i przybliżone zachowują status surowego zapisu.</p><input class="search" id="eventFilter" placeholder="Filtruj po osobie lub rodzaju zdarzenia…"><div class="list" id="eventRows"></div></section>`;
+  let draw=q=>{let a=sorted.filter(e=>(e.name+' '+e.tag+' '+e.value).toLowerCase().includes(q)).slice(0,500);$('#eventRows').innerHTML=a.map(e=>`<div class="item"><div class="split"><b>${esc(e.name)}</b><span class="pill">${esc(e.date.year)}</span></div><div class="meta">#${esc(e.tag)} · zapis: ${esc(e.value)}</div></div>`).join('')||'<div class="empty">Brak datowanych wydarzeń</div>'};draw('');$('#eventFilter').addEventListener('input',e=>draw(e.target.value.toLowerCase()));
+ }else if(TAB==='sources'){
+  v.innerHTML=`<section class="panel"><h3>Pełny indeks dokumentacji</h3><p class="muted tiny">Zachowano treść znacznika i kontekst rekordu. Wpisy mogą się powtarzać, ponieważ ten sam dokument może potwierdzać różne zdarzenia.</p><input class="search" id="sourceFilter" placeholder="Szukaj archiwum, sygnatury, aktu, skanu, URL…"><div class="list" id="sourceRows"></div></section>`;
+  let draw=q=>{let a=d.sources.filter(s=>(s.tag+' '+s.value+' '+s.context).toLowerCase().includes(q)).slice(0,600);$('#sourceRows').innerHTML=a.map(s=>`<details class="item source"><summary><b>${esc(decode(s.value)||'(pusty znacznik)')}</b><div class="meta">#${esc(s.tag)} · ${esc(s.kind)} · ${esc(s.context)} · linia ${s.line}</div></summary><pre>${esc(s.value)}</pre></details>`).join('')||'<div class="empty">Brak wyników</div>'};draw('');$('#sourceFilter').addEventListener('input',e=>draw(e.target.value.toLowerCase()));
+ }else if(TAB==='notes'){
+  v.innerHTML=`<section class="panel"><h3>Notatki badawcze</h3><input class="search" id="notesFilter" placeholder="Szukaj w tytułach i treści notatek…"><div class="list" id="notesRows"></div></section>`;
+  let draw=q=>{let a=d.notes.filter(n=>(n.name+' '+n.body).toLowerCase().includes(q));$('#notesRows').innerHTML=a.map(n=>`<details class="item"><summary><b>${esc(decode(n.name))}</b><div class="meta">Linia ${n.line}</div></summary><pre>${esc(n.body)}</pre></details>`).join('')||'<div class="empty">Brak notatek</div>'};draw('');$('#notesFilter').addEventListener('input',e=>draw(e.target.value.toLowerCase()));
+ }else if(TAB==='quality'){
+  let unresolved=d.families.flatMap(f=>[...f.parentLinks,...f.childLinks]).filter(x=>x.status==='unmatched').length,amb=d.families.flatMap(f=>[...f.parentLinks,...f.childLinks]).filter(x=>x.status==='ambiguous').length;
+  let noBirth=d.people.filter(p=>!p.tags.some(t=>t.tag==='birt')).length,noSource=d.people.filter(p=>!p.tags.some(t=>sourceTags.has(t.tag))).length;
+  v.innerHTML=`<section class="panel"><h3>Raport walidacji</h3><p class="muted tiny">Wskaźniki są sygnałami do przeglądu. Brak danych nie jest automatycznie błędem.</p><div class="list"><div class="item good"><b>${d.resolvedParents+d.resolvedChildren}</b><div class="meta">Jednoznaczne dopasowania nazw w relacjach rodzinnych</div></div><div class="item warn"><b>${unresolved}</b><div class="meta">Relacje bez dopasowania do rekordu pevt</div></div><div class="item warn"><b>${amb}</b><div class="meta">Relacje z niejednoznacznym dopasowaniem</div></div><div class="item"><b>${noBirth}</b><div class="meta">Rekordy pevt bez #birt</div></div><div class="item"><b>${noSource}</b><div class="meta">Rekordy pevt bez rozpoznanego znacznika źródła</div></div></div><div class="notice">Wersja 0.2 nie rozstrzyga kolizji imion, wariantów pisowni ani sprzeczności chronologicznych. Nie interpretuje automatycznie niepewnych dat jako dokładnych.</div></section>`;
+ }else if(TAB==='raw'){
+  v.innerHTML=`<section class="panel"><h3>Oryginalny plik</h3><p class="muted tiny">Pierwsze 15 000 znaków źródła. Dane źródłowe pozostają niezmienione.</p><pre>${esc(d.raw.slice(0,15000))}</pre><button class="btn" id="download">Pobierz oryginalny plik</button></section>`;$('#download').onclick=()=>download(d.raw,d.name);
+ }
+}
+function download(t,n){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)}
+$('#file').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let text=await f.text();DB=parse(text,f.name);$('#welcome').hidden=true;$('#workspace').hidden=false;$('#filename').textContent=f.name+' · '+(DB.bytes/1024).toFixed(1)+' KB';$('#metrics').innerHTML=metric(DB.people.length,'Rekordy pevt')+metric(DB.families.length,'Rekordy fam')+metric(DB.notes.length,'Notatki')+metric(DB.events.length,'Znaczniki wydarzeń')+metric(DB.sources.length,'Pozycje dokumentacji');render()}catch(err){alert('Błąd odczytu: '+err.message)}});
+$('#tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('#clear').onclick=()=>{DB=null;$('#file').value='';$('#workspace').hidden=true;$('#welcome').hidden=false;$('#filename').textContent='Nie wczytano bazy'};
+$('#demoInfo').onclick=()=>alert('GeneWeb Explorer 0.2\\nParser bloków fam / pevt / notes.\\nDopasowanie relacji tylko po jednoznacznej zgodności znormalizowanej nazwy.\\nDane pozostają lokalnie w przeglądarce.');
+</script></body></html>
